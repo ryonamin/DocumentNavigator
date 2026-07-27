@@ -1,0 +1,30 @@
+---
+import NavCard from './NavCard.astro';
+import type { NavNode } from '../lib/navigation';
+
+export interface Props {
+  items: NavNode[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="nav-grid">
+  {
+    items.map((item) => {
+      const isArticle = item.articleSlug !== undefined;
+      const href = isArticle
+        ? `/docs/${item.articleSlug}?path=${encodeURIComponent(item.path)}`
+        : `/browse/${item.path}`;
+
+      return (
+        <NavCard
+          href={href}
+          label={item.label}
+          labelJa={item.labelJa}
+          kind={isArticle ? 'article' : 'category'}
+        />
+      );
+    })
+  }
+</div>

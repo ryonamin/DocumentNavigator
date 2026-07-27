@@ -1,0 +1,33 @@
+---
+import type { Breadcrumb } from '../lib/navigation';
+
+export interface Props {
+  items: Breadcrumb[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="breadcrumb">
+  <ol id="breadcrumbs-list">
+    {
+      items.map((item) =>
+        item.isCurrent ? (
+          <li aria-current="page">
+            <span class="crumb-chip">
+              <span class="lang-en">{item.label}</span>
+              <span class="lang-ja">{item.labelJa}</span>
+            </span>
+          </li>
+        ) : (
+          <li>
+            <a class="crumb-chip" href={item.href}>
+              <span class="lang-en">{item.label}</span>
+              <span class="lang-ja">{item.labelJa}</span>
+            </a>
+          </li>
+        )
+      )
+    }
+  </ol>
+</nav>

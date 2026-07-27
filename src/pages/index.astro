@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import DocLayout from '../layouts/DocLayout.astro';
+import NavGrid from '../components/NavGrid.astro';
+import { buildCategoryContentMap, buildNavigationTree, getChildren } from '../lib/navigation';
+
+const entries = await getCollection('docs');
+const annotationEntries = await getCollection('navAnnotations');
+const categoryContent = buildCategoryContentMap(annotationEntries);
+const tree = buildNavigationTree(entries, categoryContent);
+const topLevel = getChildren(tree, '');
+---
+
+<DocLayout
+  title={tree.label}
+  breadcrumbs={[{ label: tree.label, labelJa: tree.labelJa, href: '/', isCurrent: true }]}
+>
+  <h1>
+    <span class="lang-en">{tree.label}</span>
+    <span class="lang-ja">{tree.labelJa}</span>
+  </h1>
+  {
+    tree.intro && (
+      <p class="lead">
+        <span class="lang-en">{tree.intro}</span>
+        <span class="lang-ja">{tree.introJa}</span>
+      </p>
+    )
+  }
+  <NavGrid items={topLevel} />
+</DocLayout>

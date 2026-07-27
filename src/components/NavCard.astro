@@ -1,0 +1,20 @@
+---
+export interface Props {
+  href: string;
+  label: string;
+  labelJa: string;
+  kind: 'article' | 'category';
+}
+
+const { href, label, labelJa, kind } = Astro.props;
+---
+
+<a class={`nav-card nav-card--${kind}`} href={href}>
+  <span class="nav-card__body">
+    <span class="nav-card__label">
+      <span class="lang-en">{label}</span>
+      <span class="lang-ja">{labelJa}</span>
+    </span>
+  </span>
+  <span class="nav-card__arrow" aria-hidden="true">&rarr;</span>
+</a>

@@ -1,0 +1,261 @@
+:root {
+  color-scheme: light dark;
+
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f6f7f9;
+  --color-border: #e2e4e9;
+  --color-text: #1a1d23;
+  --color-text-muted: #5c6270;
+  --color-accent: #2f6feb;
+  --color-accent-bg: #eaf1fe;
+
+  --max-width: 46rem;
+  --header-height: 3.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #14161a;
+    --color-bg-subtle: #1b1e24;
+    --color-border: #2b2f38;
+    --color-text: #e7e9ee;
+    --color-text-muted: #9aa1b1;
+    --color-accent: #6ea8ff;
+    --color-accent-bg: #1c2a44;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Language toggle: both languages are always rendered; the active one is
+   picked purely with CSS off the `data-lang` attribute set on <html>, so
+   switching is instant and needs no re-render. Default (no attribute yet,
+   before the blocking head script runs) shows Japanese. */
+:root:not([data-lang='en']) .lang-en {
+  display: none;
+}
+
+:root[data-lang='en'] .lang-ja {
+  display: none;
+}
+
+.lang-switch {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.lang-switch button {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+.site-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.site-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.site-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.site-main h1 {
+  font-size: 1.6rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  margin-top: -0.5rem;
+}
+
+/* Breadcrumbs */
+.breadcrumbs {
+  margin-bottom: 1.25rem;
+}
+
+.breadcrumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.breadcrumbs li:not(:last-child)::after {
+  content: '→';
+  color: var(--color-border);
+}
+
+.breadcrumbs .crumb-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-bg-subtle);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  text-decoration: none;
+  color: var(--color-text-muted);
+}
+
+a.crumb-chip:hover {
+  background: var(--color-accent-bg);
+  color: var(--color-accent);
+}
+
+.breadcrumbs li[aria-current='page'] .crumb-chip {
+  background: var(--color-accent-bg);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* Nav grid / cards */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.nav-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-bg-subtle);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.nav-card:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-bg);
+}
+
+.nav-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.nav-card__label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.nav-card__arrow {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+/* Article body */
+.prose :is(h2, h3) {
+  margin-top: 2rem;
+}
+
+.prose pre {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.prose code {
+  background: var(--color-bg-subtle);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: 0.9em;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+}
+
+.prose blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 40rem) {
+  .site-container {
+    padding: 1rem 1rem 3rem;
+  }
+
+  .nav-grid {
+    grid-template-columns: 1fr;
+  }
+}

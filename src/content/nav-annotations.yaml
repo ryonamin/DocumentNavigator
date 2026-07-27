@@ -1,0 +1,72 @@
+# The root path (the top page). Keyed "/" rather than "" because Astro's
+# file loader rejects an empty-string id; lib/navigation.ts's
+# buildCategoryContentMap() translates it back to "", the path NavNode
+# uses internally for the root.
+"/":
+  label:
+    en: Document Navigator Manual
+    ja: ドキュメントナビゲータ 説明書
+  intro:
+    en: Choose the option that matches your situation.
+    ja: 状況に近いものを選んでください。
+getting-started:
+  label:
+    en: I'm new here and want an overview
+    ja: 初めて使うので概要を知りたい
+  intro:
+    en: Choose the option that matches your situation.
+    ja: 状況に近いものを選んでください。
+authoring:
+  label:
+    en: I want to add or edit documentation
+    ja: ドキュメントを追加・編集したい
+  intro:
+    en: Choose the option that matches your situation.
+    ja: 状況に近いものを選んでください。
+internals:
+  label:
+    en: I want to understand how this tool works internally
+    ja: 内部の仕組みを理解したい
+  intro:
+    en: Choose the option that matches your situation.
+    ja: 状況に近いものを選んでください。
+
+# Article titles, keyed by the article's `slug` front-matter field (not a
+# category path). This `label` is the article's title — there is no
+# separate `title` front-matter field in the Markdown files.
+overview:
+  label:
+    en: What this Document Navigator is and how it works
+    ja: この Document Navigator が何で、どう動くかを説明する
+what-is-breadcrumb:
+  label:
+    en: What "breadcrumb" navigation means, for anyone unfamiliar with the term
+    ja: 「パンくず」という言葉自体を知らない人向けの説明
+dev-setup:
+  label:
+    en: Set up and run this project locally
+    ja: このプロジェクトをローカルで動かす
+add-page:
+  label:
+    en: Add a new page to the docs site
+    ja: ドキュメントサイトに新しいページを追加する
+front-matter:
+  label:
+    en: Reference for the Markdown front-matter fields
+    ja: Markdown の front matter フィールド一覧
+multi-path:
+  label:
+    en: Make one article reachable from a second place in the navigation
+    ja: 1つの記事をナビゲーション上の別の場所からもたどれるようにする
+navigation-model:
+  label:
+    en: How the navigation tree is built from front matter
+    ja: front matter からナビゲーションツリーがどう組み立てられるか
+breadcrumbs:
+  label:
+    en: How breadcrumbs adapt to the path you clicked through
+    ja: パンくずが、クリックしてきた経路に応じてどう変わるか
+content-model:
+  label:
+    en: How nav-annotations.yaml and site.yaml provide bilingual labels
+    ja: nav-annotations.yaml と site.yaml がバイリンガルなラベルをどう提供するか

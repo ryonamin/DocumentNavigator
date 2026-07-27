@@ -1,0 +1,8 @@
+# Site-wide chrome that isn't tied to any single navigation node: the
+# header title and the browser-tab title suffix. The top page's own
+# heading/intro live in nav-annotations.yaml, keyed by the root path ("").
+main:
+  siteTitle:
+    en: Document Navigator
+    ja: ドキュメント ナビゲータ
+  titleSuffix: Docs

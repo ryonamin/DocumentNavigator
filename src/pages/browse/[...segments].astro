@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import DocLayout from '../../layouts/DocLayout.astro';
+import NavGrid from '../../components/NavGrid.astro';
+import {
+  buildCategoryContentMap,
+  buildNavigationTree,
+  getAllCategoryPaths,
+  getChildren,
+  getBreadcrumbs,
+  getNodeAtPath,
+} from '../../lib/navigation';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  const categoryPaths = getAllCategoryPaths(entries);
+
+  return categoryPaths.map((segments) => ({
+    params: { segments: segments.join('/') },
+  }));
+}
+
+const { segments } = Astro.params;
+const currentPath = segments ?? '';
+
+const entries = await getCollection('docs');
+const annotationEntries = await getCollection('navAnnotations');
+const categoryContent = buildCategoryContentMap(annotationEntries);
+const tree = buildNavigationTree(entries, categoryContent);
+const node = getNodeAtPath(tree, currentPath);
+
+if (!node) {
+  return Astro.redirect('/404');
+}
+
+const children = getChildren(tree, currentPath);
+const breadcrumbs = getBreadcrumbs(tree, currentPath);
+---
+
+<DocLayout title={node.label} breadcrumbs={breadcrumbs}>
+  <h1>
+    <span class="lang-en">{node.label}</span>
+    <span class="lang-ja">{node.labelJa}</span>
+  </h1>
+  {
+    node.intro && (
+      <p class="lead">
+        <span class="lang-en">{node.intro}</span>
+        <span class="lang-ja">{node.introJa}</span>
+      </p>
+    )
+  }
+  <NavGrid items={children} />
+</DocLayout>

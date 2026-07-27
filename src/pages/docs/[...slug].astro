@@ -1,0 +1,138 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocLayout from '../../layouts/DocLayout.astro';
+import { buildCategoryContentMap, buildNavigationTree, getBreadcrumbs } from '../../lib/navigation';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const docsEnEntries = await getCollection('docsEn');
+const enEntry = docsEnEntries.find((e) => e.data.slug === entry.data.slug);
+const ContentEn = enEntry ? (await render(enEntry)).Content : null;
+
+const entries = await getCollection('docs');
+const annotationEntries = await getCollection('navAnnotations');
+const categoryContent = buildCategoryContentMap(annotationEntries);
+const tree = buildNavigationTree(entries, categoryContent);
+const label = categoryContent.get(entry.data.slug)?.label;
+
+// Default path context: the first entry in front matter `paths`.
+// The client-side script below overrides this if a `?path=` query
+// parameter matching one of this article's paths is present.
+const defaultPath = entry.data.paths[0];
+const breadcrumbs = getBreadcrumbs(tree, defaultPath);
+
+// Flat path -> situational label map, so the client script below can
+// rebuild breadcrumbs for an alternate `?path=` without re-walking the
+// whole navigation tree in the browser.
+const categoryLabels = Object.fromEntries(
+  Array.from(categoryContent.entries()).map(([path, data]) => [path, data.label])
+);
+---
+
+<DocLayout title={label?.en ?? entry.data.slug} breadcrumbs={breadcrumbs}>
+  <article class="prose">
+    <h1>
+      <span class="lang-en">{label?.en ?? entry.data.slug}</span>
+      <span class="lang-ja">{label?.ja ?? entry.data.slug}</span>
+    </h1>
+    {ContentEn ? (
+      <>
+        <div class="lang-ja"><Content /></div>
+        <div class="lang-en"><ContentEn /></div>
+      </>
+    ) : (
+      <Content />
+    )}
+  </article>
+</DocLayout>
+
+<script
+  is:inline
+  define:vars={{
+    paths: entry.data.paths,
+    articleLabel: label?.en ?? entry.data.slug,
+    articleLabelJa: label?.ja ?? entry.data.slug,
+    categoryLabels,
+    homeLabel: tree.label,
+    homeLabelJa: tree.labelJa,
+  }}
+>
+  // Progressive enhancement: the server already rendered breadcrumbs for
+  // the article's default path, so this page works with JS disabled.
+  // If the URL carries a `?path=` that matches one of the article's
+  // declared paths, rebuild the breadcrumb list to reflect that route.
+  function toTitleLabel(segment) {
+    return segment
+      .split('-')
+      .filter(Boolean)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  }
+
+  function buildCrumbs(path) {
+    const segments = path.split('/').filter(Boolean);
+    const crumbs = [{ label: homeLabel, labelJa: homeLabelJa, href: '/', isCurrent: false }];
+    const acc = [];
+
+    segments.forEach((segment, index) => {
+      acc.push(segment);
+      const isLast = index === segments.length - 1;
+      if (isLast) {
+        crumbs.push({ label: articleLabel, labelJa: articleLabelJa, href: '', isCurrent: true });
+      } else {
+        const fullPath = acc.join('/');
+        const known = categoryLabels[fullPath];
+        const label = known ? known.en : toTitleLabel(segment);
+        const labelJa = known ? known.ja : label;
+        crumbs.push({ label, labelJa, href: '/browse/' + fullPath, isCurrent: false });
+      }
+    });
+
+    return crumbs;
+  }
+
+  function renderCrumbs(path) {
+    const list = document.getElementById('breadcrumbs-list');
+    if (!list) return;
+
+    list.textContent = '';
+    for (const crumb of buildCrumbs(path)) {
+      const li = document.createElement('li');
+      const spanEn = document.createElement('span');
+      spanEn.className = 'lang-en';
+      spanEn.textContent = crumb.label;
+      const spanJa = document.createElement('span');
+      spanJa.className = 'lang-ja';
+      spanJa.textContent = crumb.labelJa;
+
+      if (crumb.isCurrent) {
+        li.setAttribute('aria-current', 'page');
+        const span = document.createElement('span');
+        span.className = 'crumb-chip';
+        span.append(spanEn, spanJa);
+        li.appendChild(span);
+      } else {
+        const a = document.createElement('a');
+        a.className = 'crumb-chip';
+        a.href = crumb.href;
+        a.append(spanEn, spanJa);
+        li.appendChild(a);
+      }
+      list.appendChild(li);
+    }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const requestedPath = params.get('path');
+  const activePath = requestedPath && paths.includes(requestedPath) ? requestedPath : paths[0];
+  renderCrumbs(activePath);
+</script>
